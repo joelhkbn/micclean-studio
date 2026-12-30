@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MicClean Studio — Ubah mic laptop jadi suara kelas studio</title>
+<meta name="description" content="Aplikasi Windows native C++ yang mengubah mic laptop jadi suara studio: RNNoise + spectral denoise, studio EQ anti-cempreng, de-esser, warmth, gate, compressor, limiter. Rekam WAV 24-bit, monitor headphone, tray & auto start. Gratis, tanpa virtual cable.">
+<link rel="canonical" href="https://joelhkbn.github.io/micclean-studio/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MicClean Studio — Ubah mic laptop jadi suara kelas studio">
+<meta property="og:description" content="Noise ruangan hilang, suara jadi hangat dan berisi. Demo before/after, fitur, dan screenshot aplikasi Windows native C++.">
+<meta property="og:url" content="https://joelhkbn.github.io/micclean-studio/">
+<meta property="og:image" content="https://joelhkbn.github.io/micclean-studio/assets/og-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<style>
+  :root { color-scheme: dark; --bg:#0b0e13; --surface:#10151d; --card:#151b25; --card2:#1a2230; --border:#232d3b; --text:#e9f0f7; --muted:#94a1b0; --dim:#667485; --accent:#38bdf8; --accent2:#22d3ee; --green:#34d399; --amber:#fbbf24; --red:#f87171; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin:0; background: var(--bg); color: var(--text); font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; line-height:1.55; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  img { max-width: 100%; height: auto; display: block; }
+  .hero .wrap > *, .grid3 > *, .grid2 > *, .players > *, .stats > *, .gallery > *, .steps > *, .specs > *, .chart-card, .code-card, .table-wrap, .card, figure.shot, .player, .stat, .step, .spec { min-width: 0; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+  .topbar { position: sticky; top: 0; z-index: 40; background: rgba(11,14,19,.82); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(35,45,59,.7); }
+  .topbar .wrap { display: flex; align-items: center; justify-content: space-between; height: 62px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--text); }
+  .brand:hover { text-decoration: none; }
+  .brand svg { width: 30px; height: 30px; }
+  nav.links { display: flex; gap: 22px; font-size: 14px; color: var(--muted); }
+  nav.links a { color: var(--muted); }
+  nav.links a:hover { color: var(--text); text-decoration: none; }
+  .top-cta { display: flex; gap: 10px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 11px; font-weight: 600; font-size: 14px; border: 1px solid transparent; transition: transform .12s ease, background .15s ease, border-color .15s ease; white-space: nowrap; }
+  .btn:hover { text-decoration: none; transform: translateY(-1px); }
+  .btn-primary { background: var(--accent); color: #06131c; }
+  .btn-primary:hover { background: var(--accent2); }
+  .btn-ghost { border-color: var(--border); color: var(--text); background: rgba(21,27,37,.6); }
+  .btn-ghost:hover { border-color: #3a4a60; }
+  .btn svg { width: 16px; height: 16px; }
+  @media (max-width: 860px) { nav.links { display: none; } .top-cta .btn-ghost { display: none; } }
+
+  .hero { position: relative; padding: 64px 0 40px; overflow: hidden; }
+  .hero::before { content:""; position:absolute; inset:-200px -100px auto; height: 520px; background: radial-gradient(600px 320px at 30% 20%, rgba(56,189,248,.16), transparent 70%), radial-gradient(520px 300px at 78% 8%, rgba(52,211,153,.08), transparent 70%); pointer-events:none; }
+  .hero .wrap { position: relative; display: grid; grid-template-columns: 1.02fr .98fr; gap: 44px; align-items: center; }
+  .badge { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--accent); background: rgba(56,189,248,.09); border: 1px solid rgba(56,189,248,.25); padding: 6px 12px; border-radius: 999px; margin-bottom: 20px; }
+  h1 { font-size: clamp(34px, 4.6vw, 54px); line-height: 1.06; letter-spacing: -0.025em; margin: 0 0 18px; }
+  h1 span { color: var(--accent); }
+  .lead { font-size: 17px; color: var(--muted); margin: 0 0 26px; max-width: 52ch; }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+  .hero-meta { font-size: 13px; color: var(--dim); }
+  .shot-frame { position: relative; border-radius: 18px; padding: 8px; background: linear-gradient(160deg, #1c2534, #10151d); border: 1px solid var(--border); box-shadow: 0 30px 80px -30px rgba(0,0,0,.8), 0 0 0 1px rgba(56,189,248,.06); }
+  .shot-frame img { border-radius: 12px; width: 100%; height: auto; }
+  .frame-chip { position: absolute; left: 20px; bottom: 20px; font-size: 12px; font-weight: 600; background: rgba(10,14,20,.82); border: 1px solid var(--border); color: var(--text); padding: 6px 11px; border-radius: 9px; backdrop-filter: blur(6px); }
+  @media (max-width: 940px) { .hero .wrap { grid-template-columns: 1fr; gap: 30px; } .hero { padding-top: 40px; } }
+
+  section { padding: 64px 0; }
+  section.alt { background: var(--surface); border-top: 1px solid rgba(35,45,59,.55); border-bottom: 1px solid rgba(35,45,59,.55); }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .14em; color: var(--accent); text-transform: uppercase; margin-bottom: 10px; }
+  h2 { font-size: clamp(26px, 3.2vw, 36px); line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 12px; }
+  .sec-lead { color: var(--muted); font-size: 16px; max-width: 68ch; margin: 0 0 30px; }
+
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  @media (max-width: 860px) { .grid3 { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
+  .card h3 { margin: 12px 0 6px; font-size: 17px; }
+  .card p { margin: 0; color: var(--muted); font-size: 14px; }
+  .ico { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: rgba(56,189,248,.1); color: var(--accent); border: 1px solid rgba(56,189,248,.2); }
+  .ico svg { width: 20px; height: 20px; }
+  .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 26px; }
+  .chip { font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); color: var(--text); }
+  .chip.hot { border-color: rgba(56,189,248,.45); color: var(--accent); background: rgba(56,189,248,.08); }
+  .arrow { color: var(--dim); font-size: 14px; }
+
+  .players { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
+  @media (max-width: 720px) { .players { grid-template-columns: 1fr; } }
+  .player { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+  .player.before { border-top: 3px solid #7d8b99; }
+  .player.after { border-top: 3px solid var(--accent); }
+  .tag { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; color: var(--muted); }
+  .player.after .tag { color: var(--accent); }
+  .player h3 { margin: 4px 0 4px; font-size: 19px; }
+  .player p { margin: 0 0 14px; color: var(--muted); font-size: 13.5px; }
+  audio { width: 100%; height: 40px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0 24px; }
+  @media (max-width: 860px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 15px 17px; }
+  .stat .v { font-size: 25px; font-weight: 700; color: var(--accent); letter-spacing: -0.01em; }
+  .stat .l { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .stat .s { font-size: 11.5px; color: var(--dim); margin-top: 2px; }
+  .chart-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px 20px 14px; }
+  .chart-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; margin-bottom: 10px; }
+  .chart-title { font-size: 12.5px; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
+  .legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--muted); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .note { font-size: 13.5px; color: var(--muted); margin-top: 14px; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; font-size: 14px; }
+  th, td { text-align: left; padding: 13px 16px; border-bottom: 1px solid rgba(35,45,59,.7); vertical-align: top; }
+  th { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: rgba(26,34,48,.6); }
+  tr:last-child td { border-bottom: none; }
+  td b { color: var(--text); }
+  td { color: var(--muted); }
+  .table-wrap { overflow-x: auto; border-radius: 16px; max-width: 100%; }
+
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  @media (max-width: 860px) { .gallery { grid-template-columns: 1fr; } }
+  figure.shot { margin: 0; background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; cursor: zoom-in; transition: transform .15s ease, border-color .15s ease; }
+  figure.shot:hover { transform: translateY(-2px); border-color: #33455c; }
+  figure.shot img { width: 100%; height: auto; }
+  figure.shot figcaption { padding: 13px 16px 15px; font-size: 13.5px; color: var(--muted); border-top: 1px solid rgba(35,45,59,.6); }
+  figure.shot figcaption b { color: var(--text); display: block; margin-bottom: 2px; font-size: 14px; }
+
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 22px; }
+  @media (max-width: 960px) { .steps { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
+  .step { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+  .step .num { width: 26px; height: 26px; border-radius: 8px; background: rgba(56,189,248,.12); color: var(--accent); font-weight: 700; font-size: 13px; display: grid; place-items: center; margin-bottom: 10px; border: 1px solid rgba(56,189,248,.22); }
+  .step b { display: block; font-size: 14.5px; margin-bottom: 4px; }
+  .step span { font-size: 13px; color: var(--muted); }
+  .code-card { position: relative; background: #0d1219; border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; overflow-x: auto; }
+  .code-card pre { margin: 0; font-family: "Cascadia Code", Consolas, "Courier New", monospace; font-size: 13px; line-height: 1.65; color: #cbd6e2; }
+  .code-card .cm { color: #5f7186; }
+  .code-card .cmd { color: #7dd3fc; }
+  .copy-btn { position: absolute; top: 12px; right: 12px; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 8px; background: var(--card2); border: 1px solid var(--border); color: var(--muted); cursor: pointer; }
+  .copy-btn:hover { color: var(--text); border-color: #3a4a60; }
+  .tip-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .tip { font-size: 13px; color: var(--muted); background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+  .tip b { color: var(--text); }
+
+  .specs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 26px; }
+  @media (max-width: 860px) { .specs { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .specs { grid-template-columns: 1fr; } }
+  .spec { background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 13px 15px; }
+  .spec .k { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  .spec .v2 { font-size: 14.5px; font-weight: 600; margin-top: 2px; }
+
+  ul.checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  ul.checks li { position: relative; padding-left: 30px; color: var(--muted); font-size: 14.5px; }
+  ul.checks li::before { content: ""; position: absolute; left: 0; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: rgba(56,189,248,.12) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l4 4 10-10'/%3E%3C/svg%3E") center/11px no-repeat; }
+  ul.checks li b { color: var(--text); }
+
+  footer { padding: 40px 0 54px; border-top: 1px solid rgba(35,45,59,.6); color: var(--dim); font-size: 13.5px; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center; }
+  footer .fl { display: flex; gap: 18px; flex-wrap: wrap; }
+  footer a { color: var(--muted); }
+  footer a:hover { color: var(--text); }
+
+  .lightbox { position: fixed; inset: 0; z-index: 100; background: rgba(5,8,12,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 26px; cursor: zoom-out; }
+  .lightbox[hidden] { display: none; }
+  .lightbox img { max-width: min(1220px, 96vw); max-height: 84vh; border-radius: 14px; border: 1px solid var(--border); box-shadow: 0 30px 90px rgba(0,0,0,.7); }
+  .lb-cap { color: var(--muted); font-size: 14px; margin-top: 14px; max-width: 80ch; text-align: center; }
+  .lb-close { position: absolute; top: 18px; right: 22px; font-size: 26px; line-height: 1; width: 40px; height: 40px; border-radius: 50%; background: var(--card); border: 1px solid var(--border); color: var(--text); cursor: pointer; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#141b25"/><circle cx="32" cy="32" r="29" fill="none" stroke="#38bdf8" stroke-width="3"/><g stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"><line x1="14" y1="26" x2="14" y2="38"/><line x1="23" y1="20" x2="23" y2="44"/><line x1="32" y1="14" x2="32" y2="50"/><line x1="41" y1="20" x2="41" y2="44"/><line x1="50" y1="26" x2="50" y2="38"/></g></svg>
+      MicClean Studio
+    </a>
+    <nav class="links">
+      <a href="#demo">Demo</a>
+      <a href="#fitur">Fitur</a>
+      <a href="#cara-kerja">Cara Kerja</a>
+      <a href="#screenshot">Screenshot</a>
+      <a href="#cara-pakai">Cara Pakai</a>
+    </nav>
+    <div class="top-cta">
+      <a class="btn btn-ghost" href="https://github.com/joelhkbn/micclean-studio" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn btn-primary" href="https://github.com/joelhkbn/micclean-studio/releases/latest" target="_blank" rel="noopener">Download</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <div class="badge">C++17 · Windows native · 64-bit &amp; 32-bit · Gratis</div>
+        <h1>Ubah mic laptop jadi <span>suara kelas studio</span>.</h1>
+        <p class="lead">MicClean Studio adalah aplikasi Windows native (GUI + CLI) yang membersihkan noise ruangan dan merapikan suara mic array bawaan laptop — hangat, berisi, bebas cempreng. Tanpa virtual cable, tanpa install driver.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#demo">Dengar demo Before / After</a>
+          <a class="btn btn-ghost" href="https://github.com/joelhkbn/micclean-studio/releases/latest" target="_blank" rel="noopener">Download untuk Windows</a>
+        </div>
+        <div class="hero-meta">Windows 10/11 · satu file .exe · tanpa installer · sumber terbuka di GitHub</div>
+      </div>
+      <div class="shot-frame">
+        <img src="assets/01-live.png" width="1220" height="900" alt="Tampilan MicClean Studio saat live: spectrum analyzer, meter level, preset, dan slider tahap DSP">
+        <div class="frame-chip">LIVE · spectrum analyzer 48 band · VAD “BICARA”</div>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">Kenapa mic laptop?</div>
+      <h2>Mic bagus bukan berarti rekaman bagus.</h2>
+      <p class="sec-lead">Mic array laptop biasanya terdengar tipis dan melelahkan untuk rekaman suara. Tiga penyebab utamanya:</p>
+      <div class="grid3">
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20v-8M6 8V4M12 20v-4M12 12V4M18 20v-6M18 10V4"/><circle cx="6" cy="10" r="2"/><circle cx="12" cy="14" r="2"/><circle cx="18" cy="12" r="2"/></svg></div>
+          <h3>Cempreng di 2–6 kHz</h3>
+          <p>Kapsul mic kecil membuat suara menusuk dan terasa “nasal”, terutama saat volume dinaikkan.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h2l2-6 3 12 3-16 3 14 2-4h3"/></svg></div>
+          <h3>Noise ruangan ikut terekam</h3>
+          <p>Kipas, AC, keyboard, dan gemuruh ruangan menutupi suara — noise floor tinggi membuat rekaman terdengar kotor.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18c3 0 3-12 8-12s5 6 8 6"/><path d="M4 6h16M4 18h16" opacity=".35"/></svg></div>
+          <h3>Level naik-turun</h3>
+          <p>Tanpa kompresor dan limiter, suara pelan hilang dan suara keras pecah.</p>
+        </div>
+      </div>
+      <div class="chain" aria-label="Rantai pemrosesan">
+        <span class="chip">Input gain</span><span class="arrow">→</span>
+        <span class="chip">HPF 80 Hz</span><span class="arrow">→</span>
+        <span class="chip hot">RNNoise</span><span class="arrow">→</span>
+        <span class="chip hot">Spectral Floor</span><span class="arrow">→</span>
+        <span class="chip hot">Studio EQ 4-band</span><span class="arrow">→</span>
+        <span class="chip">De-esser</span><span class="arrow">→</span>
+        <span class="chip">Warmth</span><span class="arrow">→</span>
+        <span class="chip">Noise Gate</span><span class="arrow">→</span>
+        <span class="chip">Compressor</span><span class="arrow">→</span>
+        <span class="chip">Limiter −1 dBFS</span><span class="arrow">→</span>
+        <span class="chip">Output</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="demo">
+    <div class="wrap">
+      <div class="eyebrow">Demo Before / After</div>
+      <h2>Dengar sendiri bedanya.</h2>
+      <p class="sec-lead">Rekaman nyata lewat jalur akustik asli: kalimat diucapkan lewat speaker laptop, lalu ditangkap mic laptop — 48 kHz mono, 21 detik, preset Studio Vokal + kalibrasi ruangan.</p>
+
+      <div class="players">
+        <div class="player before">
+          <div class="tag">SEBELUM</div>
+          <h3>Mic bawaan laptop</h3>
+          <p>Suara tipis/cempreng, keras di 2–6 kHz, plus noise ruangan.</p>
+          <audio controls preload="metadata" src="assets/before.mp3"></audio>
+        </div>
+        <div class="player after">
+          <div class="tag">SESUDAH</div>
+          <h3>MicClean Studio Vokal</h3>
+          <p>RNNoise 90% + Spectral Floor 60% (profil kalibrasi ruangan), EQ hangat &amp; anti-cempreng, de-esser, warmth, compressor, limiter −1 dBFS.</p>
+          <audio controls preload="metadata" src="assets/after.mp3"></audio>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="v">+15,1 dB</div><div class="l">Peningkatan SNR</div><div class="s">28,1 → 43,2 dB</div></div>
+        <div class="stat"><div class="v">−17,5 dB</div><div class="l">Noise floor</div><div class="s">-50,0 → -67,5 dBFS</div></div>
+        <div class="stat"><div class="v">−2,4 dB</div><div class="l">Selisih loudness suara</div><div class="s">RMS pidato -21,9 → -24,3 dBFS</div></div>
+        <div class="stat"><div class="v">-2,8 dBFS</div><div class="l">Peak sesudah</div><div class="s">sebelum -3,8 dBFS, tanpa clipping</div></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-head">
+          <div class="chart-title">KESEIMBANGAN SPEKTRUM PIDATO (dB PER BAND)</div>
+          <div class="legend"><span><span class="dot" style="background:#7d8b99"></span>Sebelum</span><span><span class="dot" style="background:#38bdf8"></span>Sesudah</span></div>
+        </div>
+        <svg viewBox="0 0 840 250" width="100%" role="img" aria-label="Perbandingan spektrum sebelum dan sesudah" preserveAspectRatio="xMidYMid meet"><line x1="44" y1="14" x2="832" y2="14" stroke="#222c39" stroke-width="1"/><text x="36" y="18" text-anchor="end" fill="#7d8b99" font-size="11" font-family="Segoe UI, system-ui, sans-serif">-30</text><line x1="44" y1="63" x2="832" y2="63" stroke="#222c39" stroke-width="1"/><text x="36" y="67" text-anchor="end" fill="#7d8b99" font-size="11" font-family="Segoe UI, system-ui, sans-serif">-50</text><line x1="44" y1="112" x2="832" y2="112" stroke="#222c39" stroke-width="1"/><text x="36" y="116" text-anchor="end" fill="#7d8b99" font-size="11" font-family="Segoe UI, system-ui, sans-serif">-70</text><line x1="44" y1="161" x2="832" y2="161" stroke="#222c39" stroke-width="1"/><text x="36" y="165" text-anchor="end" fill="#7d8b99" font-size="11" font-family="Segoe UI, system-ui, sans-serif">-90</text><line x1="44" y1="210" x2="832" y2="210" stroke="#222c39" stroke-width="1"/><text x="36" y="214" text-anchor="end" fill="#7d8b99" font-size="11" font-family="Segoe UI, system-ui, sans-serif">-110</text><rect x="59.5" y="74.2" width="26.3" height="135.8" rx="3" fill="#7d8b99"/><rect x="89.8" y="70.5" width="26.3" height="139.5" rx="3" fill="#38bdf8"/><text x="87.8" y="230" text-anchor="middle" fill="#94a1b0" font-size="11" font-family="Segoe UI, system-ui, sans-serif">60–160</text><rect x="147.1" y="35.4" width="26.3" height="174.6" rx="3" fill="#7d8b99"/><rect x="177.3" y="39.1" width="26.3" height="170.9" rx="3" fill="#38bdf8"/><text x="175.3" y="230" text-anchor="middle" fill="#94a1b0" font-size="11" font-family="Segoe UI, system-ui, sans-serif">160–300</text><rect x="234.6" y="42.4" width="26.3" height="167.6" rx="3" fill="#7d8b99"/><rect x="264.9" y="49.5" width="26.3" height="160.5" rx="3" fill="#38bdf8"/><text x="262.9" y="230" text-anchor="middle" fill="#94a1b0" font-size="11" font-family="Segoe UI, system-ui, sans-serif">300–800</text><rect x="322.2" y="71.4" width="26.3" height="138.6" rx="3" fill="#7d8b99"/><rect x="352.4" y="75.7" width="26.3" height="134.3" rx="3" fill="#38bdf8"/><text x="350.4" y="230" text-anchor="middle" fill="#94a1b0" font-size="11" font-family="Segoe UI, system-ui, sans-serif">0.8–1.8k</text><rect x="409.7" y="85.1" width="26.3" height="124.9" rx="3" fill="#7d8b99"/><rect x="440.0" y="99.3" width="26.3" height="110.7" rx="3" fill="#38bdf8"/><text x="438.0" y="230" text-anchor="middle" fill="#94a1b0" font-size="11" font-family="Segoe UI, system-ui, sans-serif">1.8–2.8k</text><rect x="497.3" y="94.9" width="26.3" height="115.1" rx="3" fill="#7d8b99"/><rect x="527.6" y="123.9" width="26.3" height="86.1" rx="3" fill="#38bdf8"/><text x="525.6" y="230" text-anchor="middle" fill="#94a1b0" font-size="11" font-family="Segoe UI, system-ui, sans-serif">2.8–3.6k</text><rect x="584.8" y="104.8" width="26.3" height="105.2" rx="3" fill="#7d8b99"/><rect x="615.1" y="137.4" width="26.3" height="72.6" rx="3" fill="#38bdf8"/><text x="613.1" y="230" text-anchor="middle" fill="#94a1b0" font-size="11" font-family="Segoe UI, system-ui, sans-serif">3.6–5k</text><rect x="672.4" y="119.7" width="26.3" height="90.3" rx="3" fill="#7d8b99"/><rect x="702.7" y="157.2" width="26.3" height="52.8" rx="3" fill="#38bdf8"/><text x="700.7" y="230" text-anchor="middle" fill="#94a1b0" font-size="11" font-family="Segoe UI, system-ui, sans-serif">5–8k</text><rect x="760.0" y="173.6" width="26.3" height="36.4" rx="3" fill="#7d8b99"/><rect x="790.2" y="185.2" width="26.3" height="24.8" rx="3" fill="#38bdf8"/><text x="788.2" y="230" text-anchor="middle" fill="#94a1b0" font-size="11" font-family="Segoe UI, system-ui, sans-serif">8–14k</text><text x="44" y="247" fill="#5e6b7a" font-size="10" font-family="Segoe UI, system-ui, sans-serif">Frekuensi (Hz)</text></svg>
+        <p class="note">Low-mid 60–160 Hz naik (lebih hangat dan berisi), sementara wilayah cempreng 2,8–3,6 kHz dan sibilance 5–8 kHz ditekan jauh lebih dalam — suara jadi lebih tebal, halus, dan bebas noise.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="fitur">
+    <div class="wrap">
+      <div class="eyebrow">Fitur</div>
+      <h2>Semua yang dibutuhkan untuk suara bersih.</h2>
+      <p class="sec-lead">Setiap tahap bisa di-toggle dan di-slider. Preset hanya titik awal — suara akhirnya kamu yang tentukan.</p>
+      <div class="grid3">
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h2l2-6 3 12 3-16 3 14 2-4h3"/></svg></div><h3>Pembersihan dua lapis</h3><p>RNNoise (Xiph) + spectral suppressor terkalibrasi (STFT 1024 / hop 256) yang mengikuti profil noise ruangan.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></div><h3>Kalibrasi ruangan</h3><p>Rekam 2,5 detik hening — noise floor diukur, spectral floor dan noise gate diset otomatis.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20v-8M6 8V4M12 20v-4M12 12V4M18 20v-6M18 10V4"/><circle cx="6" cy="10" r="2"/><circle cx="12" cy="14" r="2"/><circle cx="18" cy="12" r="2"/></svg></div><h3>Studio EQ anti-cempreng</h3><p>Low shelf 180 Hz +4 dB (hangat), mud 350 Hz −2 dB, harsh 3,2 kHz −5 dB, air 8 kHz −2 dB.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg></div><h3>De-esser + warmth</h3><p>De-esser 6,5 kHz meredam sibilance; saturator tanh menambah kehangatan analog.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18c3 0 3-12 8-12s5 6 8 6"/><path d="M4 6h16M4 18h16" opacity=".35"/></svg></div><h3>Gate, compressor, limiter</h3><p>Noise gate adaptif, kompresor soft-knee, limiter −1 dBFS anti-clipping.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="2.5" y="13" width="4" height="7" rx="2"/><rect x="17.5" y="13" width="4" height="7" rx="2"/></svg></div><h3>Monitor + Bypass</h3><p>Dengar hasil langsung lewat headphone (latensi ~30 ms); tahan Bypass untuk A/B dengan mic mentah.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/></svg></div><h3>Rekam WAV 24-bit</h3><p>48 kHz mono. Nama file, format, dan folder tampil di GUI; klik status untuk membuka folder — lokasi simpan bisa dipindah.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15v3a2 2 0 002 2h14a2 2 0 002-2v-3"/><path d="M12 3v10M8 9l4 4 4-4"/></svg></div><h3>System tray & auto start</h3><p>Minimize ke tray, proses tetap jalan. Mulai otomatis saat Windows menyala dan mic langsung aktif.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="2"/><rect x="13" y="4" width="8" height="7" rx="2"/><rect x="3" y="13" width="8" height="7" rx="2"/><rect x="13" y="13" width="8" height="7" rx="2"/></svg></div><h3>4 preset siap pakai</h3><p>Studio Vokal, Podcast, Noise Berat, Rekaman Bersih — semua tahap tetap bisa di-toggle dan di-slider.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 14h6M9 17h4"/></svg></div><h3>Proses WAV offline</h3><p>PCM 8/16/24/32 & float, mono/stereo, rate apa pun — output 24-bit, 16-bit, atau 32-bit float.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg></div><h3>Satu file .exe</h3><p>Runtime statis, tanpa installer, tanpa dependensi. Tersedia 64-bit dan 32-bit.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="cara-kerja">
+    <div class="wrap">
+      <div class="eyebrow">Di balik layar</div>
+      <h2>Rantai vokal studio, real-time di laptop.</h2>
+      <p class="sec-lead">Semua DSP ditulis native dalam C++17 dan diuji numerik lewat <b>18 self-test</b> (EQ, de-esser, limiter, RNNoise, spectral denoise, resampler, WAV round-trip, kecepatan proses).</p>
+      <div class="specs">
+        <div class="spec"><div class="k">Engine</div><div class="v2">C++17 · WASAPI · GDI+</div></div>
+        <div class="spec"><div class="k">Format kerja</div><div class="v2">48 kHz mono (resampling otomatis)</div></div>
+        <div class="spec"><div class="k">Latensi rantai</div><div class="v2">1.472 sampel (~30,7 ms) + buffer</div></div>
+        <div class="spec"><div class="k">Kalibrasi ruangan</div><div class="v2">2,5 detik hening</div></div>
+        <div class="spec"><div class="k">Kecepatan proses</div><div class="v2">RTF ~0,04 (≈25× real-time)</div></div>
+        <div class="spec"><div class="k">Self-test DSP</div><div class="v2">18 uji numerik, lulus di x64 &amp; x86</div></div>
+      </div>
+      <h3 style="margin:34px 0 12px;font-size:18px;">Preset</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Preset</th><th>Cocok untuk</th><th>Karakter</th></tr></thead>
+          <tbody>
+            <tr><td><b>Studio Vokal</b></td><td>Default mic laptop</td><td>RNNoise 90%, spectral 60%, EQ hangat &amp; anti-cempreng, makeup +6 dB</td></tr>
+            <tr><td><b>Podcast</b></td><td>Ngobrol panjang</td><td>Lebih natural, kompresi ringan, makeup +5 dB</td></tr>
+            <tr><td><b>Noise Berat</b></td><td>Kipas / AC / keramaian</td><td>RNNoise 96%, spectral 85%, gate lebih agresif, makeup +5 dB</td></tr>
+            <tr><td><b>Rekaman Bersih</b></td><td>Rekaman netral</td><td>Gate lembut, makeup +4 dB</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="screenshot">
+    <div class="wrap">
+      <div class="eyebrow">Tampilan</div>
+      <h2>Tampilan aplikasi.</h2>
+      <p class="sec-lead">Borderless, gelap, font besar, seminimal mungkin — hanya yang penting di layar. Klik gambar untuk memperbesar.</p>
+      <div class="gallery">
+        <figure class="shot"><img src="assets/01-live.png" loading="lazy" alt="Live — MicClean Studio"><figcaption><b>Live</b>Indikator LIVE, spectrum analyzer 48 band, meter input/output, dan VAD “BICARA”.</figcaption></figure>
+        <figure class="shot"><img src="assets/02-idle.png" loading="lazy" alt="Siap dipakai — MicClean Studio"><figcaption><b>Siap dipakai</b>Kalibrasi, preset, dan slider setiap tahap dalam satu layar yang bersih.</figcaption></figure>
+        <figure class="shot"><img src="assets/03-menu.png" loading="lazy" alt="Menu ⋯ — MicClean Studio"><figcaption><b>Menu ⋯</b>Folder rekaman aktif, pilih folder, auto start, sembunyikan ke tray, keluar.</figcaption></figure>
+        <figure class="shot"><img src="assets/04-recording.png" loading="lazy" alt="Sedang merekam — MicClean Studio"><figcaption><b>Sedang merekam</b>Nama file, format WAV 24-bit 48 kHz mono, dan folder tampil langsung di baris status.</figcaption></figure>
+        <figure class="shot"><img src="assets/05-saved.png" loading="lazy" alt="Tersimpan — MicClean Studio"><figcaption><b>Tersimpan</b>Path lengkap muncul setelah rekaman selesai — klik untuk membuka folder dengan file terpilih.</figcaption></figure>
+        <figure class="shot"><img src="assets/06-folder-dialog.png" loading="lazy" alt="Pilih folder rekaman — MicClean Studio"><figcaption><b>Pilih folder rekaman</b>Dialog folder Windows; pilihan disimpan sebagai pengaturan (bisa dikembalikan ke default).</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="cara-pakai">
+    <div class="wrap">
+      <div class="eyebrow">Cara pakai</div>
+      <h2>Mulai dalam satu menit.</h2>
+      <div class="steps">
+        <div class="step"><div class="num">1</div><b>Jalankan</b><span>Buka <code>MicClean.exe</code> — tidak perlu installer.</span></div>
+        <div class="step"><div class="num">2</div><b>Kalibrasi ruangan</b><span>Klik <b>Kalibrasi Ruangan</b>, diam ±2,5 detik. Gate &amp; spectral floor menyesuaikan otomatis.</span></div>
+        <div class="step"><div class="num">3</div><b>Start</b><span>Indikator berubah LIVE, analyzer mulai bergerak.</span></div>
+        <div class="step"><div class="num">4</div><b>Dengar &amp; atur</b><span>Pilih preset atau geser slider. Nyalakan <b>Monitor</b>, tahan <b>Bypass</b> untuk A/B.</span></div>
+        <div class="step"><div class="num">5</div><b>Rekam</b><span>Klik <b>Rekam</b> — WAV 24-bit/48 kHz tersimpan; nama file, format &amp; folder tampil di status.</span></div>
+      </div>
+      <div class="tip-row">
+        <div class="tip"><b>—</b> minimize ke system tray (tetap jalan)</div>
+        <div class="tip"><b>⋯</b> folder rekaman, pilih folder, auto start, tray, keluar</div>
+        <div class="tip"><b>×</b> menutup aplikasi</div>
+        <div class="tip"><b>Auto start</b> Windows: terbuka di tray &amp; mic langsung aktif</div>
+      </div>
+      <h3 style="margin:34px 0 12px;font-size:18px;">CLI</h3>
+      <div class="code-card">
+        <button class="copy-btn" id="copy-cli" type="button">Salin</button>
+        <pre id="cli-code"><span class="cmd">MicClean.exe</span>                                   <span class="cm"># buka GUI</span>
+<span class="cmd">MicClean.exe --calibrate profil.dat</span>            <span class="cm"># kalibrasi ruangan</span>
+<span class="cmd">MicClean.exe --process in.wav out.wav --preset studio --calibration profil.dat</span>
+<span class="cmd">MicClean.exe --process in.wav out.wav --noise 95 --spectral 70 --gate -42 --bits 16</span>
+<span class="cmd">MicClean.exe --capture-test 10 --preset podcast --monitor</span>
+<span class="cmd">MicClean.exe --selftest</span>                        <span class="cm"># 18 uji DSP (exit 0 = lulus)</span>
+<span class="cmd">MicClean.exe --tray</span>                            <span class="cm"># buka langsung di system tray</span></pre>
+      </div>
+      <p class="note">Download: <a href="https://github.com/joelhkbn/micclean-studio/releases/latest" target="_blank" rel="noopener">GitHub Releases</a> — <b>MicClean.exe</b> (64-bit) dan <b>MicClean-x86.exe</b> (32-bit). Build sendiri dengan <code>build.bat</code> (butuh Visual Studio 2022 Build Tools).</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">Catatan jujur</div>
+      <h2>Bukan sulap — ini yang perlu diketahui.</h2>
+      <ul class="checks">
+        <li><b>Tanpa virtual cable.</b> Output lewat monitor headphone dan file WAV (live atau offline) — belum muncul sebagai “mic virtual” di Zoom/Discord.</li>
+        <li><b>Kualitas akhir tergantung mic fisik.</b> Jarak ideal 15–30 cm dari mulut.</li>
+        <li><b>Kalibrasi butuh hening 2,5 detik.</b> Ulangi bila kondisi ruangan berubah.</li>
+        <li><b>Treble preset default sengaja lebih gelap</b> (anti-cempreng). Naikkan slider Cempreng/Udara atau turunkan kekuatan RNNoise bila ingin lebih terang.</li>
+        <li><b>Latensi monitor ~30 ms</b> ditambah buffer WASAPI; underrun hanya terlihat sesaat setelah start.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div style="color:var(--text);font-weight:700;margin-bottom:4px;">MicClean Studio</div>
+      Dibuat dengan C++17, WASAPI, GDI+, dan RNNoise (BSD-3-Clause).
+    </div>
+    <div class="fl">
+      <a href="https://github.com/joelhkbn/micclean-studio" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/joelhkbn/micclean-studio/releases/latest" target="_blank" rel="noopener">Releases</a>
+      <a href="https://github.com/joelhkbn/micclean-studio#readme" target="_blank" rel="noopener">README</a>
+      <a href="https://github.com/joelhkbn/micclean-studio/blob/main/demo/before-after.html" target="_blank" rel="noopener">Demo HTML</a>
+    </div>
+  </div>
+</footer>
+
+<div id="lightbox" class="lightbox" hidden>
+  <button class="lb-close" type="button" aria-label="Tutup">&times;</button>
+  <img id="lb-img" alt="">
+  <div id="lb-cap" class="lb-cap"></div>
+</div>
+
+<script>
+(function () {
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lb-img');
+  var lbCap = document.getElementById('lb-cap');
+  var shots = document.querySelectorAll('figure.shot');
+  function closeLb() { lb.hidden = true; document.body.style.overflow = ''; }
+  for (var i = 0; i < shots.length; i++) {
+    shots[i].addEventListener('click', function () {
+      var img = this.querySelector('img');
+      var cap = this.querySelector('figcaption');
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lbCap.textContent = cap ? cap.textContent : '';
+      lb.hidden = false;
+      document.body.style.overflow = 'hidden';
+    });
+  }
+  lb.addEventListener('click', function (e) { if (e.target !== lbImg) closeLb(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lb.hidden) closeLb(); });
+  var copyBtn = document.getElementById('copy-cli');
+  if (copyBtn) copyBtn.addEventListener('click', function () {
+    var txt = document.getElementById('cli-code').textContent;
+    var done = function () { copyBtn.textContent = 'Tersalin!'; setTimeout(function () { copyBtn.textContent = 'Salin'; }, 1500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done); else done();
+  });
+})();
+</script>
+</body>
+</html>

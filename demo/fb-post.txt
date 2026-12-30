@@ -1,0 +1,33 @@
+Dari mic laptop biasa jadi suara ala studio — tanpa virtual cable, tanpa install driver.
+
+Mic array bawaan laptop (Microphone Array Senary Audio) kalau dipakai rekaman itu suaranya tipis, cempreng di 2–6 kHz, dan gampang ketangkep noise ruangan: kipas, AC, keyboard. Akhirnya gue bikin sendiri aplikasinya: MicClean Studio, app Windows native C++ (GUI + CLI) yang ngubah mic laptop jadi rantai vokal studio.
+
+CARA KERJANYA (semua real-time di laptop):
+1. Kalibrasi ruangan — rekam 2,5 detik hening, app ngukur noise floor + bikin profil spektrum noise ruangan.
+2. Pembersihan dua lapis — RNNoise (Xiph) + spectral suppressor (STFT 1024/hop 256) yang ngikutin profil noise ruangan.
+3. Studio EQ anti-cempreng — low shelf 180 Hz +4 dB (hangat/berisi), mud 350 Hz −2 dB, harsh 3,2 kHz −5 dB, air 8 kHz −2 dB.
+4. De-esser 6,5 kHz, warmth saturator, noise gate, compressor, limiter −1 dBFS — semua bisa di-toggle dan di-slider satu per satu.
+5. 4 preset siap pakai: Studio Vokal, Podcast, Noise Berat, Rekaman Bersih.
+6. Output — monitor headphone real-time, rekam WAV 24-bit/48 kHz, atau proses file WAV offline (16/24/32-bit, float, mono/stereo, rate apa pun).
+
+HASIL UKUR DI DEMO (suara diputar lewat speaker laptop lalu ditangkap mic — jalur akustik asli, bukan simulasi):
+• SNR: 28,1 → 43,2 dB (+15,1 dB)
+• Noise floor: −50,0 → −67,5 dBFS (−17,5 dB)
+• Wilayah cempreng 2,8–3,6 kHz turun 11,8 dB; sibilance 5–8 kHz turun 15,3 dB
+• Low-mid 60–160 Hz naik 1,5 dB (lebih hangat dan berisi)
+• Peak −2,8 dBFS, tanpa clipping
+
+FITUR LAIN:
+• Tampilan borderless modern gelap, font besar, seminimal mungkin — spectrum analyzer 48 band, meter level, indikator VAD, tombol Bypass buat A/B langsung.
+• Minimize ke system tray, app tetap jalan di background.
+• Auto start saat Windows menyala: terbuka langsung di tray dan mic langsung aktif.
+• Satu file .exe (64-bit & 32-bit), tanpa installer, tanpa dependensi.
+
+CATATAN JUJUR:
+• Ini bukan sulap — mic fisik tetap punya batas; jarak ideal 15–30 cm dari mulut.
+• Treble sengaja dibuat lebih gelap biar nggak cempreng; bisa dinaikin lewat slider kalau mau lebih terang.
+• Tanpa virtual cable, jadi belum muncul sebagai "mic virtual" di Zoom/Discord — outputnya lewat monitor headphone dan file WAV. Kalau butuh mic virtual, itu tahap berikutnya.
+
+Dibuat pakai C++17 + WASAPI + GDI+, DSP-nya diuji numerik dengan 18 self-test (EQ, de-esser, limiter, RNNoise, spectral denoise, resampler, WAV round-trip, kecepatan proses ~17× real-time di build 32-bit). Build 64-bit dan 32-bit dua-duanya lulus self-test yang sama.
+
+Kalau ada yang mau coba atau mau tanya-tanya soal DSP-nya, gas di komentar.
