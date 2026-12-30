@@ -11,6 +11,18 @@ Aplikasi native Windows (C++17, GUI + CLI) yang mengubah mic array bawaan laptop
 
 ![Tampilan MicClean Studio](demo/screenshot.png)
 
+## Daftar isi
+
+- [Fitur](#fitur)
+- [Mulai cepat (GUI)](#mulai-cepat-gui) — termasuk [Rekaman](#rekaman)
+- [Preset](#preset)
+- [CLI](#cli)
+- [Build](#build)
+- [Struktur proyek](#struktur-proyek)
+- [Showcase (GitHub Pages)](#showcase-github-pages)
+- [Demo before/after](#demo-beforeafter)
+- [Catatan & batasan](#catatan--batasan)
+
 ## Fitur
 
 - **Pembersihan noise dua lapis** — RNNoise (Xiph) + spectral suppressor yang mengikuti profil noise ruangan hasil kalibrasi.
@@ -43,7 +55,9 @@ Aplikasi native Windows (C++17, GUI + CLI) yang mengubah mic array bawaan laptop
 - **Pindah folder:** menu **⋯ → Pilih folder rekaman...** → pilih folder → tersimpan di `%APPDATA%\MicClean\settings.ini` (`recordings_dir`). Kembalikan kapan saja lewat **⋯ → Pakai folder default**. Folder rekaman juga bisa dibuka dari menu tray.
 - Pengaturan lain ada di `%APPDATA%\MicClean\settings.ini`, profil kalibrasi di `%APPDATA%\MicClean\calibration.dat`.
 
-### Preset
+## Preset
+
+Empat preset siap pakai; semua tahap tetap bisa di-toggle dan di-slider setelahnya.
 
 | Preset | Cocok untuk | Karakter |
 |---|---|---|
